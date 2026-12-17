@@ -26,11 +26,6 @@ import matplotlib.pyplot as plt
 
 
 def linear_search(a: list[int], key: int) -> tuple[int, int]:
-    """Линейный поиск первого вхождения key.
-
-    Возвращает (индекс первого вхождения или -1, число сравнений ключей).
-    Ожидаемая сложность: TODO (обосновать в отчёте).
-    """
     comparisons = 0
     for i in range(len(a)):
         comparisons += 1
@@ -40,13 +35,6 @@ def linear_search(a: list[int], key: int) -> tuple[int, int]:
 
 
 def binary_search(a: list[int], key: int) -> tuple[int, int]:
-    """Бинарный поиск key в отсортированном массиве.
-
-    Возвращает (индекс любого вхождения или -1, число сравнений ключей).
-    Аккуратно поддерживайте инвариант обеих границ lo и hi: искомый элемент,
-    если он есть, всегда лежит в текущем отрезке; цикл обязан завершаться.
-    Ожидаемая сложность: TODO.
-    """
     lo = 0
     hi = len(a) - 1
     comparisons = 0
@@ -66,13 +54,6 @@ def binary_search(a: list[int], key: int) -> tuple[int, int]:
 
 
 def interpolation_search(a: list[int], key: int) -> tuple[int, int]:
-    """Интерполяционный поиск key в отсортированном массиве.
-
-    Возвращает (индекс любого вхождения или -1, число сравнений ключей).
-    Позиция зонда: mid = lo + (key - a[lo]) * (hi - lo) // (a[hi] - a[lo]).
-    Обязательно защититься от деления на ноль при a[hi] == a[lo] и от выхода
-    key за пределы [a[lo], a[hi]]. Средняя сложность на равномерных данных: TODO.
-    """
     if not a:
         return -1, 0
 
@@ -90,7 +71,6 @@ def interpolation_search(a: list[int], key: int) -> tuple[int, int]:
             else:
                 break
 
-        # Формула интерполяции
         pos = lo + ((key - a[lo]) * (hi - lo)) // (a[hi] - a[lo])
 
         if a[pos] == key:
@@ -99,8 +79,6 @@ def interpolation_search(a: list[int], key: int) -> tuple[int, int]:
             lo = pos + 1
         else:
             hi = pos - 1
-
-    # Если вышли из цикла, делаем последнее сравнение (чтобы счетчик не был 0)
     if lo <= hi:
         comparisons += 1
         if a[lo] == key:

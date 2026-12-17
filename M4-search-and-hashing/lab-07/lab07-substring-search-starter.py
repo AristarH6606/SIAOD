@@ -31,11 +31,6 @@ import matplotlib.pyplot as plt
 
 
 def naive_search(text: str, pattern: str) -> tuple[list[int], int]:
-    """Наивный поиск со сдвигом на одну позицию. Ожидаемая сложность: TODO.
-
-    Эталон для сверки остальных алгоритмов: прост настолько, что в его
-    корректности легко убедиться. Считайте каждое сравнение символов.
-    """
     if not pattern:
         return [], 0
 
@@ -59,11 +54,6 @@ def naive_search(text: str, pattern: str) -> tuple[list[int], int]:
 
 
 def prefix_function(pattern: str) -> list[int]:
-    """Префикс-функция шаблона: pi[i] — длина наибольшего собственного
-    префикса подстроки pattern[:i+1], совпадающего с её суффиксом.
-
-    Ожидаемая сложность построения: TODO (обосновать в отчёте).
-    """
     m = len(pattern)
     pi = [0] * m
     j = 0
@@ -79,11 +69,6 @@ def prefix_function(pattern: str) -> list[int]:
 
 
 def kmp_search(text: str, pattern: str) -> tuple[list[int], int]:
-    """Поиск Кнута–Морриса–Пратта. Ожидаемая сложность: TODO.
-
-    После найденного вхождения продолжайте по префикс-функции —
-    перекрывающиеся вхождения не должны теряться.
-    """
     if not pattern:
         return [], 0
 
@@ -93,7 +78,7 @@ def kmp_search(text: str, pattern: str) -> tuple[list[int], int]:
     occurrences = []
     comparisons = 0
 
-    j = 0  # индекс в шаблоне
+    j = 0
     for i in range(n):
         while j > 0 and text[i] != pattern[j]:
             comparisons += 1
@@ -105,20 +90,12 @@ def kmp_search(text: str, pattern: str) -> tuple[list[int], int]:
 
         if j == m:
             occurrences.append(i - m + 1)
-            j = pi[j - 1]  # Продолжаем поиск для перекрывающихся вхождений
+            j = pi[j - 1]
 
     return occurrences, comparisons
 
 
-def rabin_karp_search(text: str, pattern: str,
-                      base: int = 256, mod: int = 1_000_000_007) -> tuple[list[int], int]:
-    """Поиск Рабина–Карпа с полиномиальным хешем по модулю mod.
-
-    Хеш окна пересчитывается за O(1) при сдвиге на один символ.
-    При совпадении хешей ОБЯЗАТЕЛЬНА посимвольная проверка окна:
-    равенство хешей не гарантирует равенства строк (коллизии).
-    Ожидаемая сложность: TODO (средний и худший случаи).
-    """
+def rabin_karp_search(text: str, pattern: str, base: int = 256, mod: int = 1_000_000_007) -> tuple[list[int], int]:
     if not pattern:
         return [], 0
 
@@ -130,10 +107,9 @@ def rabin_karp_search(text: str, pattern: str,
     occurrences = []
     comparisons = 0
 
-    # Вычисляем хеш шаблона и первого окна
     pattern_hash = 0
     window_hash = 0
-    h = 1  # Множитель для старшего разряда (base^(m-1))
+    h = 1
 
     for i in range(m - 1):
         h = (h * base) % mod
@@ -142,9 +118,8 @@ def rabin_karp_search(text: str, pattern: str,
         pattern_hash = (base * pattern_hash + ord(pattern[i])) % mod
         window_hash = (base * window_hash + ord(text[i])) % mod
 
-    # Скользящее окно
+
     for i in range(n - m + 1):
-        # Если хеши совпали — проверяем посимвольно (защита от коллизий)
         if pattern_hash == window_hash:
             match = True
             for k in range(m):
@@ -155,10 +130,8 @@ def rabin_karp_search(text: str, pattern: str,
             if match:
                 occurrences.append(i)
 
-        # Пересчитываем хеш для следующего окна
         if i < n - m:
             window_hash = (base * (window_hash - ord(text[i]) * h) + ord(text[i + m])) % mod
-            # В Python отрицательный остаток нужно приводить к положительному
             if window_hash < 0:
                 window_hash += mod
 
@@ -176,13 +149,6 @@ def bad_char_table(pattern: str) -> dict[str, int]:
 
 
 def boyer_moore_search(text: str, pattern: str) -> tuple[list[int], int]:
-    """Поиск Бойера–Мура: сравнение с конца шаблона, сдвиг по эвристике
-    плохого символа (сдвиг всегда не меньше 1).
-
-    Эвристика хорошего суффикса — дополнительное требование уровня «10»
-    рубрики; добавьте её отдельной таблицей и берите максимум сдвигов.
-    Ожидаемая сложность: TODO (средний и худший случаи).
-    """
     if not pattern:
         return [], 0
 
@@ -192,9 +158,9 @@ def boyer_moore_search(text: str, pattern: str) -> tuple[list[int], int]:
     comparisons = 0
     bc_table = bad_char_table(pattern)
 
-    i = 0  # сдвиг шаблона относительно текста
+    i = 0
     while i <= n - m:
-        j = m - 1  # начинаем сравнение с конца шаблона
+        j = m - 1
 
         while j >= 0:
             comparisons += 1
@@ -203,15 +169,11 @@ def boyer_moore_search(text: str, pattern: str) -> tuple[list[int], int]:
             j -= 1
 
         if j < 0:
-            # Нашли вхождение
             occurrences.append(i)
-            # Сдвигаем на 1 для поиска перекрывающихся вхождений
             i += 1
         else:
-            # Эвристика плохого символа
             bad_char = text[i + j]
             bad_char_idx = bc_table.get(bad_char, -1)
-            # Сдвиг должен быть хотя бы 1
             shift = max(1, j - bad_char_idx)
             i += shift
 
